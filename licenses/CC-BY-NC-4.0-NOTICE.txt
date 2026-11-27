@@ -1,0 +1,18 @@
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+
+DiT / Meta Platforms, Inc. and affiliates:
+https://github.com/facebookresearch/DiT/blob/main/LICENSE.txt
+VDT / RERV and the credited authors:
+https://github.com/RERV/VDT/blob/main/LICENSE.txt
+MAE / Meta Platforms, Inc. and affiliates:
+https://github.com/facebookresearch/mae/blob/main/LICENSE
+
+Canonical license, including conditions and disclaimers:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Original copyright and source comments are retained in lib/models/SDT.py.
+That file adapts the cited implementations for spatiotemporal reconstruction,
+SAR conditioning and hillshade gating. It is modified code, not an unmodified
+upstream distribution. Applicable inherited portions remain subject to the
+upstream noncommercial and attribution terms and warranty disclaimer.
+The retained MIT notice does not override those upstream terms.
