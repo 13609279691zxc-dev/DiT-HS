@@ -1,0 +1,26 @@
+DiT-HS licensing and upstream attribution
+
+DiT-HS adapts the RESTORE-DiT sequence-reconstruction implementation by Qidi Shu.
+The original MIT text is retained in licenses/RESTORE-DiT-MIT.txt.
+
+The SDT model includes modifications for optical and SAR time-series
+reconstruction, acquisition-specific hillshade, and gated feature conditioning.
+The applicable DiT, VDT, and MAE components carry CC BY-NC 4.0 terms. See
+licenses/CC-BY-NC-4.0-NOTICE.txt and https://creativecommons.org/licenses/by-nc/4.0/legalcode.
+
+Upstream sources and applicable notices
+
+- DiT (Meta) model blocks, embeddings, and initialization.
+  https://github.com/facebookresearch/DiT
+- VDT (RERV) video and temporal model code.
+  https://github.com/RERV/VDT
+- MAE (Meta) positional embeddings.
+  https://github.com/facebookresearch/mae
+- UTAE/PAPS (VSainteuf) data utilities and positional encoding references.
+  https://github.com/VSainteuf/utae-paps
+  MIT text in licenses/UTAE-MIT.txt.
+- PyTorch contributors, collation utility reference.
+  https://github.com/pytorch/pytorch
+  BSD text in licenses/PyTorch-BSD.txt.
+
+Each component and installed dependency retains its applicable license.
