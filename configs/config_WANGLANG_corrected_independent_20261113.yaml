@@ -1,0 +1,184 @@
+# Use tools/train_corrected_hillshade.py so fixed validation masks and full-sequence validation are prepared.
+data:
+  filter_settings:
+    type: cloud-free
+    min_length: 10
+    return_valid_obs_only: true
+  crop_settings:
+    enabled: false
+    shape:
+    - 64
+    - 64
+    type: random
+  pe_strategy: day-of-year
+  max_seq_length: 15
+  val_split: test
+  hillshade:
+    enabled: true
+    dem_dir: ${data.root}/DEM_grid10_v2
+    dem_filename_pattern: dem_{id_patch}.npy
+    append_to_cond: true
+    dynamic: true
+    on_missing: error
+    output_range: minus1_1
+    location:
+      latitude_field: null
+      longitude_field: null
+    sun:
+      time_reference: local_solar
+      default_time: '10:30:00'
+      azimuth_deg: 315.0
+      altitude_deg: 45.0
+      azimuth_offset_deg: 0.0
+      altitude_offset_deg: 0.0
+      min_altitude_deg: 0.0
+    geometry:
+      algorithm_version: corrected_v2
+      cellsize: 10.0
+      z_factor: 1.0
+      dem_nodata: 0.0
+      dem_grid_manifest: grid_metadata.json
+  dataset: pastis
+  root: ${oc.env:WANGLANG_ROOT,./data/wanglang_clean}
+  split: train
+  folds:
+  - 1
+  - 2
+  - 3
+  val_folds:
+  - 4
+  normalization_folds:
+  - 1
+  - 2
+  - 3
+  fixed_mask_dir: null
+  channels: all
+  norm: true
+  rescale: true
+  ifCTHW: false
+  sats:
+  - S2
+  - S1A
+  date_rescale: true
+mask:
+  mask_type: random_clouds
+  ratio_masked_frames: 0.5
+  ratio_fully_masked_frames: 0.0
+  fixed_masking_ratio: false
+  non_masked_frames:
+  - 0
+  intersect_real_cloud_masks: false
+  dilate_cloud_masks: false
+  fill_type: fill_value
+  fill_value: 1
+method:
+  model_type: SDT
+  pad_value: 0
+SDT:
+  gradient_checkpointing: true
+  depth: 3
+  in_channels: 10
+  hidden_size: 192
+  patch_size: 4
+  num_heads: 6
+  mlp_ratio: 4.0
+  input_size: 128
+  num_frames: 15
+  cond_in_channels: 4
+  cross_attention: true
+  hillshade_attention: true
+  sar_cond_channels: 3
+  hillshade_channel_index: 3
+training_settings:
+  precision: bf16
+  prediction_type: sample
+  batch_size: 4
+  num_epochs: 1250
+  early_stopping:
+    enabled: false
+    patience: 30
+    min_delta: 0.0
+    monitor: val_masked_rmse
+  ema:
+    enabled: true
+    decay: 0.999
+    update_after_step: 0
+    update_every: 1
+    use_for_eval: true
+  accum_iter: 2
+  gradient_clip_norm: 0
+  gradient_clip_value: 0
+  resume: false
+  save_model_epochs: 30
+  load_scheduler_state_dict: true
+  validation_seed: 19
+  valid_pixel_supervision:
+    enabled: true
+    version: clear_observed_occluded_v1
+  validation_reconstruction:
+    enabled: true
+    version: full_sequence_fp32_ema_pooled_rmse_v1
+optimizer:
+  name: Adam
+  learning_rate: 0.0002
+  weight_decay: 0
+  lr_warmup_steps: 500
+scheduler:
+  name: MultiStepLR
+  enabled: true
+  milestones:
+  - 250
+  - 700
+  - 1000
+  - 1150
+  gamma: 0.5
+loss:
+  ssim_loss: false
+  l1_loss: false
+  l1_loss_occluded_input_pixels: true
+  l1_loss_observed_input_pixels: false
+  masked_l1_loss: false
+  ssim_loss_w: 1.0
+  l1_loss_w: 1.0
+  l1_loss_occluded_input_pixels_w: 1.0
+  l1_loss_observed_input_pixels_w: 1.0
+  masked_l1_loss_w: 1.0
+metrics:
+  masked_metrics: true
+  mae: true
+  mse: true
+  rmse: true
+  ssim: true
+  psnr: true
+  sam: true
+misc:
+  logstep_train: 20
+  checkpoint_every_n_epochs: 50
+  log_gradients: false
+  val_every_n_epochs: 1
+  num_workers: 0
+  val_batch_size: 1
+  random_seed: 0
+  pin_memory: false
+  precheck_nan: true
+  precheck_max_batches: 0
+  precheck_max_reports: 5
+  precheck_keys:
+  - x
+  - y
+  - masks
+  - cloud_mask
+  - cond
+  - hillshade
+  - position_days
+  run_mode: train
+  pad_to_seq_length: 15
+output:
+  plot_model_txt: false
+  output_directory: results/corrected_independent_20261113
+  suffix: corrected_independent
+release_protocol:
+  test_folds:
+  - 5
+  spatial_independence: not established; file disjointness is validated separately
+  status: new protocol; no trained final model or final accuracy yet
